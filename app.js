@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.7 · 22/11/2026 16:26"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.8 · 29/11/2026 01:40"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -26,6 +26,19 @@ const isMobile = () => matchMedia("(max-width: 760px)").matches;
 /* ============================== estado ============================== */
 let DB = null, LAST_BLOB = null, VAULT_BLOB = null, LOCK_MSG = "";
 let V = { page: "inicio", pid: null, tab: "direcao" };
+/* grupos de telas unidas num só botão, com abas internas (GTAB guarda a aba ativa de cada grupo) */
+const GRUPOS = {
+  tecproto: { titulo: "🧰 Técnicas e Protocolos", subs: [["protocolos", "🧭 Protocolos", () => pgProtocolos()], ["tecnicas", "🧰 Técnicas", () => pgTecnicas()]] },
+  estanota: { titulo: "🎓 Estudos e Anotações", subs: [["estudo", "🎓 Estudo", () => pgEstudo()], ["caderno", "📓 Caderno", () => pgCaderno()]] },
+  litetica: { titulo: "📚 Literatura e Ética CFP", subs: [["literatura", "📚 Literatura", () => pgLiteratura()], ["etica", "⚖ Ética e CFP", () => pgEtica()]] }
+};
+const GRUPO_DE = {}; for (const g in GRUPOS) GRUPOS[g].subs.forEach(([id]) => GRUPO_DE[id] = g);
+let GTAB = {};
+function pgGrupo(gid) {
+  const g = GRUPOS[gid]; const sub = GTAB[gid] || g.subs[0][0];
+  const fn = (g.subs.find(([id]) => id === sub) || g.subs[0])[2];
+  return `<div class="tabs">${g.subs.map(([id, t]) => `<button class="${sub === id ? "on" : ""}" data-act="gtab" data-g="${gid}" data-v="${id}">${t.replace(/^(\S+) /, '<i class="ti">$1</i> ')}</button>`).join("")}</div>${fn()}`;
+}
 const R = {}; let rc = 0;
 const reg = o => { const k = "o" + (rc++); R[k] = o; return k; };
 const SYNC = { local: { st: "ok", t: 0 }, drive: { st: "off", t: 0 }, pasta: { st: "off", t: 0 } };
@@ -170,8 +183,8 @@ function render() {
   const app = $("#app");
   if (!DB) { document.body.classList.remove("ia-open"); app.innerHTML = lockScreen(); setTimeout(() => $("#pw") && !isMobile() && $("#pw").focus(), 30); return; }
   const y = window.scrollY, keep = V._keepScroll; V._keepScroll = false;
-  const nav = [["inicio", "🏠 Início"], ["pacientes", "👥 Pacientes"], ["agenda", "📅 Agenda"], ["protocolos", "🧭 Protocolos"], ["tecnicas", "🧰 Técnicas"], ["caderno", "📓 Caderno"], ["estudo", "🎓 Estudo"], ["literatura", "📚 Literatura Científica"], ["etica", "⚖ Ética e CFP"], ["dados", "☁ Dados e backup"], ["config", "⚙ Configurações"]];
-  const cur = V.page === "paciente" ? "pacientes" : V.page;
+  const nav = [["inicio", "🏠 Início"], ["pacientes", "👥 Pacientes"], ["agenda", "📅 Agenda"], ["tecproto", "🧰 Técnicas e Protocolos"], ["estanota", "🎓 Estudos e Anotações"], ["litetica", "📚 Literatura e Ética CFP"], ["dados", "☁ Dados e backup"], ["config", "⚙ Configurações"]];
+  const cur = V.page === "paciente" ? "pacientes" : (GRUPO_DE[V.page] || V.page);
   applyPrefs();
   app.innerHTML = `<header><span class="brand">🧠<span class="bt"> Kit Clínico TCC</span> <small class="ver">v${APP_VER}</small></span><span class="sp"></span>
     <button id="flag" class="flag" data-act="flag" title="Situação do salvamento — toque para detalhes"></button><span class="sp"></span>
@@ -196,16 +209,11 @@ function render() {
 function page() {
   switch (V.page) {
     case "paciente": return pgPaciente();
-    case "protocolos": return pgProtocolos();
-    case "tecnicas": return pgTecnicas();
-    case "etica": return pgEtica();
+    case "tecproto": case "estanota": case "litetica": return pgGrupo(V.page);
     case "dados": return pgDados();
     case "config": return pgConfig();
     case "agenda": return pgAgenda();
-    case "literatura": return pgLiteratura();
-    case "caderno": return pgCaderno();
     case "inicio": return pgInicio();
-    case "estudo": return pgEstudo();
     case "casos": return pgCasos();
     case "glossario": return pgGlossario();
     default: return pgPacientes();
@@ -1038,9 +1046,10 @@ document.addEventListener("click", async e => {
     case "gLoginLock": await gLoginLock(); break;
     case "gCfgLock": { const id = prompt("Cole o Client ID do Google (termina em .apps.googleusercontent.com):", GDrive.clientId()); if (id != null) { lsSet("kitTCC.gClientId", id.trim()); render(); } break; }
     case "lock": await lock(); break;
-    case "nav": if (dlg.open) dlg.close(); V.page = v; render(); break;
+    case "nav": if (dlg.open) dlg.close(); if (GRUPO_DE[v]) { GTAB[GRUPO_DE[v]] = v; V.page = GRUPO_DE[v]; } else V.page = v; render(); break;
     case "openP": V.page = "paciente"; V.pid = v; V.tab = "direcao"; render(); break;
     case "tab": V.tab = v; render(); break;
+    case "gtab": GTAB[el.dataset.g] = v; render(); break;
     case "saveNow": el.disabled = true; await save(); await syncExternal(); el.disabled = false; break;
     case "flag": showFlagDlg(); break;
     case "syncNow": await save(); await syncExternal(); if (dlg.open) showFlagDlg(); else go(); break;

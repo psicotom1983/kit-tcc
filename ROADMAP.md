@@ -99,6 +99,10 @@ Todos os pedidos feitos até agora, com a situação de cada um.
 - ⬜ 🎨 Temas: botão **Personalizar** (escolher as próprias cores: fundo, cartões, destaque, texto) e salvar como tema
 - ⬜ Sessão: mover o **Resumo da sessão** para o topo, logo abaixo da data
 
+## Pedidos de 29/11/2026
+- ✅ Tela mais limpa: juntou os botões em 3 — **Técnicas e Protocolos**, **Estudos e Anotações** (Estudo + Caderno) e **Literatura e Ética CFP** — cada um com abas por dentro
+- ⬜ Tema baseado em Divertidamente, com "Crie seu tema/Personalizar" (foto de fundo enviada pela pessoa)
+
 ## Ideias para depois
 - ⏳ Área do paciente (fichas preenchidas entre sessões)
 - ⏳ Transcrição de gravações já feitas (sem ser ao vivo)

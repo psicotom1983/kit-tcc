@@ -2,12 +2,9 @@
 const INICIO_TILES = [
   ["pacientes", "👥", "Pacientes", () => `${DB.pacientes.length} cadastrados`],
   ["agenda", "📅", "Agenda", () => "atendimentos e lembretes"],
-  ["protocolos", "🧭", "Protocolos", () => `${PROTOCOLOS.length} por demanda`],
-  ["tecnicas", "🧰", "Técnicas", () => `${TECNICAS.length} com passo a passo`],
-  ["caderno", "📓", "Caderno", () => "anotações e áudios"],
-  ["estudo", "🎓", "Estudo", () => "casos e glossário"],
-  ["literatura", "📚", "Literatura", () => `${Object.keys(REF).length} referências`],
-  ["etica", "⚖️", "Ética e CFP", () => "sigilo, prontuário, LGPD"],
+  ["tecproto", "🧰", "Técnicas e Protocolos", () => `${TECNICAS.length} técnicas · ${PROTOCOLOS.length} protocolos`],
+  ["estanota", "🎓", "Estudos e Anotações", () => "casos, glossário e caderno"],
+  ["litetica", "📚", "Literatura e Ética CFP", () => `${Object.keys(REF).length} referências`],
   ["dados", "☁️", "Dados e backup", () => "salvamento e Drive"],
   ["config", "⚙️", "Configurações", () => "senha, IA, Drive"]];
 function pgInicio() {
