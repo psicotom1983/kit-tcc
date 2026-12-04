@@ -25,7 +25,9 @@ Object.assign(REF, {
   HAM20: "Hamasaki, H. (2020). Effects of diaphragmatic breathing on health: A narrative review. Medicines, 7(10), 65. https://doi.org/10.3390/medicines7100065",
   BAL23B: "Balban, M. Y., Neri, E., Kogon, M. M., Weed, L., Nouriani, B., Jo, B., Holl, G., Zeitzer, J. M., Spiegel, D., & Huberman, A. D. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine, 4(1), 100895. https://doi.org/10.1016/j.xcrm.2022.100895",
   KIM12B: "Kim, S., Wollburg, E., & Roth, W. T. (2012). Opposing breathing therapies for panic disorder: a randomized controlled trial of lowering vs raising end-tidal PCO2. Journal of Clinical Psychiatry, 73(7), 931–939. https://doi.org/10.4088/JCP.11m07068",
-  SAL99: "Salkovskis, P. M., Clark, D. M., Hackmann, A., Wells, A., & Gelder, M. G. (1999). An experimental investigation of the role of safety-seeking behaviours in the maintenance of panic disorder with agoraphobia. Behaviour Research and Therapy, 37, 559–574. [CONFIRMAR volume e páginas]",
+  SAL99: "Salkovskis, P. M., Clark, D. M., Hackmann, A., Wells, A., & Gelder, M. G. (1999). An experimental investigation of the role of safety-seeking behaviours in the maintenance of panic disorder with agoraphobia. Behaviour Research and Therapy, 37(6), 559–574. https://doi.org/10.1016/S0005-7967(98)00153-3",
+  WIL15: "Willhelm, A. R., Andretta, I., & Ungaretti, M. S. (2015). Importância das técnicas de relaxamento na terapia cognitiva para ansiedade. Contextos Clínicos, 8(1), 80–88. [CONFIRMAR páginas finais]",
+  ZAC18B: "Zaccaro, A., Piarulli, A., Laurino, M., Garbella, E., Menicucci, D., Neri, B., & Gemignani, A. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353. https://doi.org/10.3389/fnhum.2018.00353",
   SAL91: "Salkovskis, P. M. (1991). The importance of behaviour in the maintenance of anxiety and panic: A cognitive account. Behavioural Psychotherapy, 19(1), 6–19.",
   /* abordagens */
   FRE00: "Freud, S. (1900). A interpretação dos sonhos. [CONFIRMAR edição brasileira]",
