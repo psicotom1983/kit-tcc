@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kit Clínico TCC — EVIDÊNCIAS, ABORDAGENS, ESCALAS (v3.14)
+   Kit Clínico TCC — EVIDÊNCIAS, ABORDAGENS, AVAL_ESCALAS (v3.14)
    Carrega depois de respiracao-medicina.js.
    1) Evidências recentes de respiração (verificadas em 03/12/2026)
    2) Panorama de outras abordagens com história e base científica
@@ -142,7 +142,7 @@ const ABORD_PANORAMA = [
 ];
 
 /* =============== 3) Escalas e avaliação =============== */
-const ESCALAS = [
+const AVAL_ESCALAS = [
   ["PHQ-9", "Sintomas depressivos (9 itens, 2 semanas).", "Rastreio e acompanhamento; não é diagnóstico.", "Livre para uso clínico.", "KRO01"],
   ["GAD-7", "Ansiedade generalizada (7 itens).", "Rastreio e acompanhamento da ansiedade.", "Livre para uso clínico.", "SPI06"],
   ["DASS-21 / DASS-42", "Depressão, ansiedade e estresse (3 subescalas).", "Perfil geral e comparação entre sintomas.", "Escala de domínio livre para uso não comercial; confirmar versão brasileira.", "LOV95"],
@@ -188,8 +188,8 @@ TECNICAS.push(
     refs: ["FIN23", "LEY21B"], ficha: "avalQuadroSintese" },
   { id: "avalGuia", nome: "Guia de escalas e instrumentos de avaliação", ab: "Avaliação",
     ind: "Para escolher e usar escalas de rastreio e de acompanhamento com cuidado ético.",
-    passos: AVAL_REGRAS.concat(ESCALAS.map(([n, o, u, l]) => n + ": " + o + " Uso: " + u + " Licença: " + l)),
-    refs: ESCALAS.map(e => e[4]).filter((v, i, a) => a.indexOf(v) === i) },
+    passos: AVAL_REGRAS.concat(AVAL_ESCALAS.map(([n, o, u, l]) => n + ": " + o + " Uso: " + u + " Licença: " + l)),
+    refs: AVAL_ESCALAS.map(e => e[4]).filter((v, i, a) => a.indexOf(v) === i) },
   { id: "avalEstresse", nome: "Ficha própria de estresse diário", ab: "Avaliação",
     ind: "Acompanhar estresse, tensão, preocupação e sono por 2 semanas. Não é teste.",
     passos: ["Preencha no fim do dia", "Dê notas de 0 a 10", "Anote a técnica de respiração usada", "Compare no fim das 2 semanas"],
