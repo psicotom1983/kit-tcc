@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.24 · 06/12/2026 11:58"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.25 · 06/12/2026 18:10"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,11 +183,12 @@ function render() {
   const app = $("#app");
   if (!DB) { document.body.classList.remove("ia-open"); app.innerHTML = lockScreen(); setTimeout(() => $("#pw") && !isMobile() && $("#pw").focus(), 30); return; }
   const y = window.scrollY, keep = V._keepScroll; V._keepScroll = false;
-  const nav = [["inicio", "🏠 Início"], ["pacientes", "👥 Pacientes"], ["agenda", "📅 Agenda"], ["tecproto", "🧰 Técnicas e Protocolos"], ["estanota", "🎓 Estudos e Anotações"], ["litetica", "📚 Literatura e Ética CFP"], ["dados", "☁ Dados e backup"], ["config", "⚙ Configurações"]];
+  const nav = [["inicio", "🏠 Início"], ["pacientes", "👥 Pacientes"], ["agenda", "📅 Agenda"], ["tecproto", "🧰 Técnicas e Protocolos"], ["estanota", "🎓 Estudos e Anotações"], ["litetica", "📚 Literatura e Ética CFP"], ["config", "⚙ Configurações"]];
   const cur = V.page === "paciente" ? "pacientes" : (GRUPO_DE[V.page] || V.page);
   applyPrefs();
   app.innerHTML = `<header><span class="brand">🧠<span class="bt"> Kit Clínico TCC</span> <small class="ver">v${APP_VER}</small></span><span class="sp"></span>
     <button id="flag" class="flag" data-act="flag" title="Situação do salvamento — toque para detalhes"></button><span class="sp"></span>
+    <button class="btn sm ${guiaOn() ? "guia-on" : ""}" data-guia="toggle" title="Guia de dicas: ${guiaOn() ? "ligado" : "desligado"} (tocar para ${guiaOn() ? "desligar" : "ligar"})" aria-label="Guia de dicas">🧭</button>
     <button class="btn sm" data-aj="abrir" title="Ajuda e dicas" aria-label="Ajuda e dicas">❓</button>
     <button class="btn sm" data-a11y="temas" title="Temas e estilo" aria-label="Temas e estilo">🎨</button>
     <button class="btn sm" data-a11y="open" title="Acessibilidade" aria-label="Acessibilidade">♿</button>
@@ -524,7 +525,7 @@ function tpBtn(s, t) { const on = s.tecnicas.includes(t.id); return `<button typ
 function tpInner(s) {
   const sel = s.tecnicas.map(id => { const t = tecById(id); return `<span class="sq on" ${semRef(t) ? 'title="Sem referência científica — complete em Técnicas"' : ""}>${esc(t.nome)}${semRef(t) ? ` <a href="#" class="warnref" data-act="tecEdit" data-v="${esc(id)}">⚠ sem referência</a>` : ""}<button type="button" class="x" data-act="tpRem" data-sid="${s.id}" data-v="${esc(id)}" aria-label="Remover">✕</button></span>`; }).join("") || `<span class="muted" style="font-size:13px">Nenhuma técnica marcada ainda.</span>`;
   const open = TP_OPEN.has(s.id);
-  const groups = [...ABORDAGENS, "Minhas técnicas"].map(ab => { const items = allTec().filter(t => (t.custom ? "Minhas técnicas" : t.ab) === ab); return items.length ? `<div class="tp-g"><div class="tp-gt">${esc(ab)}</div>${items.map(t => tpBtn(s, t)).join("")}</div>` : ""; }).join("");
+  const groups = [...abordOrdem(), "Minhas técnicas"].map(ab => { const items = allTec().filter(t => (t.custom ? "Minhas técnicas" : t.ab) === ab); return items.length ? `<div class="tp-g"><div class="tp-gt">${esc(ab)}</div>${items.map(t => tpBtn(s, t)).join("")}</div>` : ""; }).join("");
   return `<div class="tp-sel">${sel}</div>
   <div class="row tp-bar" style="flex-wrap:nowrap"><input class="tp-q" data-sid="${s.id}" placeholder="🔍 Buscar técnica ou digitar uma nova…" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="tpAll" data-sid="${s.id}">${open ? "− Fechar" : "＋ Ver todas"}</button></div>
   <div class="tp-res"></div>${open ? `<div class="tp-all">${groups}</div>` : ""}`;
@@ -842,14 +843,15 @@ function tecHTML(t) {
   <p><b>Quando usar:</b> ${esc(t.ind)}</p><ol>${t.passos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${t.mat ? `<p class="ref">📁 Material de apoio (sua pasta do estágio): ${esc(t.mat)}</p>` : ""}${tecEstudo(t)}
   ${t.cuid ? `<div class="alert warn"><b>Cuidado:</b> ${esc(t.cuid)}</div>` : ""}
   <b class="ref">Referências</b>${refList(t.refs)}
-  ${t.ficha ? `<button class="btn" data-act="ficha" data-v="${t.ficha}">🖨 Imprimir ficha para o paciente</button>` : ""}`;
+  ${t.ficha ? `<button class="btn" data-act="ficha" data-v="${t.ficha}">🖨 Imprimir ficha para o paciente</button>` : ""}
+  <button class="btn" data-guia="fav" data-v="${esc(t.id)}">${guiaFav(t.id) ? "⭐ Favorita (tocar para remover)" : "☆ Favoritar"}</button>`;
 }
 function pgTecnicas() {
   const mine = DB.tecCustom;
-  return `<h1>Técnicas</h1><p class="muted">${TECNICAS.length} técnicas da base + ${mine.length} suas. TCC, terapias comportamentais, mindfulness, ACT, DBT e psicoeducação baseada em neurociência.</p>
+  return `<h1>Técnicas</h1><p class="muted">${TECNICAS.length} técnicas, ferramentas, escalas e panoramas da base + ${mine.length} suas. TCC, ACT, DBT, comportamental, humanista, Gestalt, existencial, psicanálise, junguiana, esquizoanálise, psicodrama, sistêmica, narrativa e outras, todas com referências. ⭐ marca suas favoritas.</p>
   <input id="q" placeholder="🔍 Buscar técnica, indicação ou autor…" style="margin-bottom:10px">
-  <div style="margin-bottom:12px"><button class="chip on" data-act="filt" data-v="">Todas</button>${[...ABORDAGENS, "Minhas técnicas"].map(a => `<button class="chip" data-act="filt" data-v="${esc(a)}">${esc(a)}</button>`).join("")}</div>
-  <div id="tecList">${TECNICAS.map(t => `<details class="item" data-ab="${esc(t.ab)}" data-txt="${esc(norm(t.nome + " " + t.ind + " " + t.passos.join(" ") + " " + t.refs.map(r => REF[r]).join(" ")))}"><summary>${esc(t.nome)} <span class="badge accent">${esc(t.ab)}</span>${t.ficha ? `<span class="badge">ficha p/ paciente</span>` : ""}</summary><div class="body" style="padding-top:12px">${tecHTML(t)}</div></details>`).join("")}
+  <div style="margin-bottom:12px"><button class="chip on" data-act="filt" data-v="">Todas</button>${[...abordOrdem(), "Minhas técnicas"].map(a => `<button class="chip" data-act="filt" data-v="${esc(a)}">${esc(a)}</button>`).join("")}</div>
+  <div id="tecList">${TECNICAS.map(t => `<details class="item" data-ab="${esc(t.ab)}" data-txt="${esc(norm(t.nome + " " + t.ind + " " + t.passos.join(" ") + " " + t.refs.map(r => REF[r]).join(" ")))}"><summary>${guiaFav(t.id) ? "⭐ " : ""}${esc(t.nome)} <span class="badge accent">${esc(t.ab)}</span>${t.ficha ? `<span class="badge">ficha p/ paciente</span>` : ""}</summary><div class="body" style="padding-top:12px">${tecHTML(t)}</div></details>`).join("")}
   ${mine.map(t => { const uses = DB.pacientes.reduce((n, p) => n + p.sessoes.filter(s => s.tecnicas.includes(t.id)).length, 0); return `<details class="item" id="tec-${t.id}" data-ab="Minhas técnicas" data-txt="${esc(norm(t.nome + " " + (t.descricao || "")))}"><summary>${esc(t.nome)} <span class="badge accent">Adicionada por você</span>${semRef(t) ? `<span class="badge danger">⚠ sem referência</span>` : `<span class="badge ok">✓ com referência</span>`}${uses ? `<span class="badge">usada em ${uses} sessão(ões)</span>` : ""}</summary><div class="body" style="padding-top:12px">
     <div class="g2">${fld(t, "nome", "Nome", "text")}${fld(t, "ab", "Abordagem", "select", { options: ["Própria", ...ABORDAGENS] })}</div>${fld(t, "descricao", "Quando usar / descrição", "area")}${fld(t, "passos", "Passo a passo (um por linha)", "area", { rows: 4 })}
     ${fld(t, "refs", "Referências científicas (obrigatório) — autor, ano, obra/artigo", "area", { rows: 3, ph: "Ex.: Beck, J. S. (2022). Terapia cognitivo-comportamental: teoria e prática (3ª ed.). Artmed." })}
@@ -961,6 +963,10 @@ function pgDados() {
 function pgConfig() {
   const cfg = DB.config, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   return `<h1>⚙ Configurações</h1><p class="ref" style="margin-top:-6px">Versão ${APP_VER}</p>
+  <div class="ini-tiles" style="margin-bottom:12px"><button class="ini-tile" data-act="nav" data-v="dados"><span>☁️</span><b>Dados e backup</b><small>salvamento e Drive</small></button><button class="ini-tile" data-a11y="temas"><span>🎨</span><b>Temas</b><small>cores e estilo</small></button><button class="ini-tile" data-a11y="open"><span>♿</span><b>Acessibilidade</b><small>tamanho, contraste, voz</small></button></div>
+  <div class="card"><h3>🧭 Guia, tutorial e perfil</h3>
+    <p style="margin-top:0">O guia mostra dicas ao abrir telas, janelas e botões. Você pode ligar ou desligar quando quiser (botão 🧭 no topo).</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-guia="toggle">${guiaOn() ? "Desligar guia de dicas" : "Ligar guia de dicas"}</button><button class="btn" data-guia="reset">Rever todas as dicas</button><button class="btn" data-guia="tutorial">📖 Tutorial completo</button><button class="btn pri" data-guia="perfil">👤 Meu perfil profissional</button></div></div>
   <div class="card"><h3>☁ Google Drive — salvar tudo online (recomendado)</h3>
     <p style="margin-top:0">Cada alteração e cada anexo vão direto para a pasta <b>“Kit TCC - Backups”</b> no seu Drive, criptografados. O Drive guarda também uma cópia por dia (histórico). Em outro aparelho, use “Entrar com Google” na tela de bloqueio.</p>
     ${!GDrive.originOk() ? `<div class="alert warn">O login com Google só funciona com o kit aberto por um endereço <b>https</b> (por exemplo, publicado no GitHub Pages). Aberto como arquivo, use a <b>pasta vinculada</b> abaixo.</div>` : ""}

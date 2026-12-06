@@ -5,8 +5,7 @@ const INICIO_TILES = [
   ["tecproto", "🧰", "Técnicas e Protocolos", () => `${TECNICAS.length} técnicas · ${PROTOCOLOS.length} protocolos`],
   ["estanota", "🎓", "Estudos e Anotações", () => "casos, glossário e caderno"],
   ["litetica", "📚", "Literatura e Ética CFP", () => `${Object.keys(REF).length} referências`],
-  ["dados", "☁️", "Dados e backup", () => "salvamento e Drive"],
-  ["config", "⚙️", "Configurações", () => "senha, IA, Drive"]];
+  ["config", "⚙️", "Configurações", () => "backup, temas, acessibilidade, IA"]];
 function pgInicio() {
   const h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
   return `<div class="ini-hero"><div><h1 style="margin:0">🧠 ${oi}!</h1>
@@ -14,8 +13,10 @@ function pgInicio() {
     <div class="row" style="gap:6px"><button class="btn sm" data-aj="abrir">❓ Ajuda</button><button class="btn sm" data-aj="bv">👋 Como funciona</button></div></div>
   <div class="ini-busca"><input id="busca" type="search" placeholder="🔍 Pesquisar no kit: técnicas, protocolos, termos, casos, livros, pacientes…" autocomplete="off"><div id="buscaRes"></div></div>
   <div class="ini-tiles">${INICIO_TILES.map(([v, i, n, s]) => `<button class="ini-tile" data-act="nav" data-v="${v}"><span>${i}</span><b>${n}</b><small>${esc(s())}</small></button>`).join("")}
-    <button class="ini-tile" data-a11y="temas"><span>🎨</span><b>Temas</b><small>cores e estilo</small></button>
-    <button class="ini-tile" data-a11y="open"><span>♿</span><b>Acessibilidade</b><small>tamanho, contraste, voz</small></button></div>`;
+    <button class="ini-tile" data-guia="perfil"><span>👤</span><b>Meu perfil</b><small>áreas, abordagens, favoritas</small></button>
+    <button class="ini-tile" data-guia="tutorial"><span>📖</span><b>Tutorial</b><small>passo a passo do kit</small></button>
+    <button class="ini-tile" data-cafe="1"><span>☕</span><b>Cafezinho</b><small>ajude a manter o preço baixo</small></button>
+  </div>`;
 }
 function buscaGeral(q) {
   q = norm(q).trim(); if (q.length < 2) return "";
@@ -51,3 +52,19 @@ function buscaGeral(q) {
   try { if (localStorage.getItem("navMini") === "1") document.documentElement.classList.add("nav-mini"); } catch {}
   document.addEventListener("click", e => { if (!e.target.closest("[data-navtog]")) return; const m = document.documentElement.classList.toggle("nav-mini"); try { localStorage.setItem("navMini", m ? "1" : ""); } catch {} });
 })();
+
+/* ☕ Cafezinho: apoio voluntário via Pix (mantém a mensalidade baixa) */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-cafe]"); if (!b) return;
+  if (b.dataset.cafe === "copiar") { try { await navigator.clipboard.writeText(LIC_CFG.pix); b.textContent = "Copiado ✓"; } catch (x) { } return; }
+  if (b.dataset.cafe === "fechar") { document.getElementById("cafeBox")?.remove(); return; }
+  const pix = (typeof LIC_CFG !== "undefined" && LIC_CFG.pix) || "";
+  const d = document.createElement("div"); d.id = "cafeBox";
+  d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px";
+  d.innerHTML = `<div class="card" style="max-width:340px;width:100%;text-align:center;background:var(--card,#fff);padding:18px;border-radius:14px">
+    <h3 style="margin:0 0 6px">☕ Me pague um café</h3>
+    <p class="muted" style="margin:0 0 8px">Seu apoio ajuda a manter a mensalidade baixa. Obrigado!</p>
+    ${pix ? `<img src="pix-qr.png" alt="QR Code Pix" style="width:170px;height:170px" onerror="this.remove()"><p style="word-break:break-all;margin:6px 0"><b>${pix}</b></p><button class="btn sm" data-cafe="copiar">Copiar chave Pix</button>` : ""}
+    <div style="margin-top:10px"><button class="btn" data-cafe="fechar">Fechar</button></div></div>`;
+  document.body.appendChild(d);
+});

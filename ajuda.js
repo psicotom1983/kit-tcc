@@ -25,7 +25,7 @@ function ajudaAbrir() {
   const d = document.getElementById("dlg");
   d.innerHTML = `<h2 style="margin-top:0">❓ Ajuda e dicas</h2>
   <div class="aj-grid">${AJUDA.map(([i, q, r]) => `<details class="aj"><summary><span class="aj-i">${i}</span> ${q}</summary><p>${r}</p></details>`).join("")}</div>
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="row" style="gap:6px"><button class="btn" data-aj="bv">👋 Boas-vindas</button><button class="btn" data-aj="termos">📄 Termos</button></span><span class="row" style="gap:6px"><button class="btn" data-aj="ia">🤖 Perguntar à IA</button><button class="btn pri" data-aj="fechar">Fechar</button></span></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="row" style="gap:6px"><button class="btn" data-aj="bv">👋 Boas-vindas</button><button class="btn" data-guia="tutorial">📖 Tutorial completo</button><button class="btn" data-aj="termos">📄 Termos</button></span><span class="row" style="gap:6px"><button class="btn" data-aj="ia">🤖 Perguntar à IA</button><button class="btn pri" data-aj="fechar">Fechar</button></span></div>`;
   if (!d.open) d.showModal();
 }
 function bemVindo(passo = 0) {
@@ -34,7 +34,8 @@ function bemVindo(passo = 0) {
     ["👋", "Bem-vindo(a) ao Kit Clínico TCC", "Seu apoio para registrar atendimentos e conduzir casos em TCC, com base científica."],
     ["🔒", "Sigilo em primeiro lugar", "Tudo fica <b>criptografado</b> no aparelho. Identifique pacientes <b>só por código</b>."],
     ["🧭", "Como funciona", "<b>Paciente</b> → Direcionamento, Sessões, RPD e mais.<br><b>Protocolos</b> e <b>Técnicas</b> guiam o caminho.<br><b>Agenda</b> lembra seus atendimentos."],
-    ["💾", "Não perca nada", "Ligue o <b>Google Drive</b> em ⚙ Configurações. O kit faz cópias sozinho."],
+    ["👤", "Seu perfil (opcional)", `Marque suas áreas, abordagens e técnicas favoritas para ver primeiro o que você usa. Leva cerca de 1 minuto.<div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-guia="perfil" data-volta="4">Configurar agora</button><button class="btn" data-aj="bv" data-v="4">Fazer depois</button></div><p class="ref">Você pode fazer depois em ⚙ Configurações ou no quadradinho “Meu perfil”.</p>`],
+    ["💾", "Não perca nada", "Ligue o <b>Google Drive</b> em ⚙ Configurações. O kit faz cópias sozinho. O botão 🧭 liga e desliga o guia de dicas."],
     ["📄", "Termos de uso", TERMOS + `<label class="chk" style="margin-top:8px"><input type="checkbox" id="bvOk"> <b>Li e aceito os Termos de uso</b></label>`]];
   const [ic, t, x] = P[passo], ult = passo === P.length - 1;
   d.innerHTML = `<div style="text-align:center;font-size:44px;line-height:1">${ic}</div><h2 style="text-align:center;margin:8px 0">${t}</h2>
