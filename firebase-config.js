@@ -7,8 +7,8 @@ const LIC_CFG = {
   preco: "Mensal R$ 24,00 · Trimestral R$ 54,00 · Semestral R$ 90,00",
   planos: [
     ["Plano mensal", "R$ 24,00", "sem desconto. Pagando até o dia correspondente do próximo mês, fica R$ 21,00 (com desconto)."],
-    ["Plano trimestral", "R$ 54,00 no total", "R$ 18,00 por mês · pago de uma vez"],
-    ["Plano semestral", "R$ 90,00 no total", "R$ 15,00 por mês · pago de uma vez"]
+    ["Plano trimestral", "R$ 18,00 por mês", "total R$ 54,00 · pago de uma vez"],
+    ["Plano semestral", "R$ 15,00 por mês", "total R$ 90,00 · pago de uma vez"]
   ],
   pix: "+5527995732330",               // chave Pix para pagamento manual
   whatsapp: "5527995732330"           // só números com DDI, ex.: 5527999999999 (para enviar o comprovante)
