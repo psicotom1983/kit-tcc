@@ -96,6 +96,29 @@ function tabFamilia(p) {
     ${fld(g, "hipotese", "Hipótese sistêmica: para que serve o sintoma nesta família?", "area", { rows: 2 })}
     <p class="ref">${esc(REF.MGP || "")}</p></div>`;
 }
+
+/* ---- Familiares no cadastro do paciente: já alimentam o genograma ---- */
+const FAM_TIPOS = { mae: ["Mãe", "F", "-1"], pai: ["Pai", "M", "-1"], irmao: ["Irmão", "M", "0"], irma: ["Irmã", "F", "0"], conj: ["Cônjuge", "?", "0"], filho: ["Filho", "M", "1"], filha: ["Filha", "F", "1"], avo: ["Avô", "M", "-2"], avoa: ["Avó", "F", "-2"], outro: ["Familiar", "?", "0"] };
+function genoAddFam(p, tipo) {
+  const g = genoNorm(p), pac = g.pessoas.find(x => x.paciente) || g.pessoas[0], t = FAM_TIPOS[tipo]; if (!t) return null;
+  if ((tipo === "mae" || tipo === "pai") && pac[tipo] && g.pessoas.find(x => x.id === pac[tipo])) return pac[tipo];
+  const n = { id: uid(), nome: t[0], sexo: t[1], ger: t[2], idade: "", falecido: false, paciente: false, pai: "", mae: "", parceiro: "", uniao: "Casados", obs: "" };
+  if (tipo === "mae" || tipo === "pai") pac[tipo] = n.id;
+  if (tipo === "irmao" || tipo === "irma") { n.pai = pac.pai || ""; n.mae = pac.mae || ""; }
+  if (tipo === "conj") { n.parceiro = pac.id; pac.parceiro = n.id; }
+  if (tipo === "filho" || tipo === "filha") { if (pac.sexo === "F") n.mae = pac.id; else n.pai = pac.id; if (pac.parceiro) n[pac.sexo === "F" ? "pai" : "mae"] = pac.parceiro; }
+  g.pessoas.push(n); return n.id;
+}
+function cadFamiliares(p) {
+  const g = genoNorm(p), outros = g.pessoas.filter(x => !x.paciente);
+  return `<div class="card" id="cad-fam"><h3 style="margin-top:0">👨‍👩‍👧 Familiares <span class="sum-meta">· já aparecem no genograma (aba 🌳 Família)</span></h3>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(FAM_TIPOS).map(([k, v]) => `<button class="btn sm" data-gen="addfam" data-v="${k}">+ ${v[0]}</button>`).join("")}</div>
+    ${outros.map(x => `<details class="item" ${x.id === GENO_ABERTO ? "open" : ""}><summary>${x.sexo === "M" ? "□" : x.sexo === "F" ? "○" : "◇"} ${esc(x.nome || "?")}${x.idade ? ` · ${esc(x.idade)} anos` : ""}${x.falecido ? " ✕" : ""}</summary><div class="body">
+      <div class="g3">${fld(x, "nome", "Nome ou papel", "text")}${fld(x, "idade", "Idade", "number")}<div>${fld(x, "falecido", "Falecido(a)", "check")}</div></div>
+      ${fld(x, "obs", "Observações (doenças, padrões, eventos marcantes)", "area", { rows: 2 })}
+      <div class="row" style="justify-content:flex-end"><button class="btn sm del" data-gen="del" data-v="${x.id}">🗑 Tirar</button></div></div></details>`).join("") || `<p class="ref">Nenhum familiar ainda. Toque num botão acima para adicionar.</p>`}
+    <p class="ref">Ligações como pai, mãe e cônjuge já são feitas sozinhas; ajuste detalhes na aba 🌳 Família.</p></div>`;
+}
 let GENO_ABERTO = null;
 (() => {
   const st = document.createElement("style");
@@ -111,6 +134,7 @@ let GENO_ABERTO = null;
     if (a === "add") { const n = { id: uid(), nome: "", sexo: "?", ger: "0", idade: "", falecido: false, paciente: false, pai: "", mae: "", parceiro: "", uniao: "Casados", obs: "" }; g.pessoas.push(n); GENO_ABERTO = n.id; }
     if (a === "del") { const x = g.pessoas.find(q => q.id === b.dataset.v); if (!x || !confirm(`Tirar ${x.nome || "esta pessoa"} do genograma?`) || !confirm("Tem certeza? As ligações com ela também saem.")) return;
       g.pessoas = g.pessoas.filter(q => q !== x); g.pessoas.forEach(q => { ["pai", "mae", "parceiro"].forEach(k => { if (q[k] === x.id) q[k] = ""; }); }); g.rels = g.rels.filter(r => r.a !== x.id && r.b !== x.id); }
+    if (a === "addfam") { GENO_ABERTO = genoAddFam(p, b.dataset.v); }
     if (a === "rel") g.rels.push({ a: "", b: "", tipo: "proxima" });
     if (a === "delrel") g.rels.splice(+b.dataset.v, 1);
     touch(); V._keepScroll = true; render();

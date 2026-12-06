@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.17 · 06/12/2026 05:30"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.18 · 06/12/2026 05:50"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -819,6 +819,7 @@ function tabCadastro(p) {
     <div class="f"><span>Demandas (ativam protocolos no Direcionamento)</span>${chips(p.demandas, PROTOCOLOS.map(x => [x.id, x.nome]))}</div>
     ${fld(p, "obs", "Outras observações", "area", { rows: 2 })}
   </div>
+  ${typeof cadFamiliares === "function" ? cadFamiliares(p) : ""}
   <details class="item"><summary>🗑 Lixeira (${p.lixeira.length}) <span class="sum-meta">· itens excluídos podem ser restaurados</span></summary><div class="body">
   ${p.lixeira.length ? `<ul class="plist">${[...p.lixeira].reverse().map(L => { const it = L.item; const prev = it.num ? `Sessão ${it.num} · ${fmt(it.data)}` : (it.nome || it.texto || it.pa || it.situacao || fmt(it.data) || ""); return `<li class="row" style="justify-content:space-between"><span><b>${esc(LIX_T[L.from] || L.from)}</b> — ${esc(String(prev).slice(0, 80))} <span class="ref">· excluído em ${fmtDT(L.quando)}</span></span><button class="btn sm" data-act="restore" data-v="${L.id}">↩ Restaurar</button></li>`; }).join("")}</ul>` : `<p class="muted">Lixeira vazia.</p>`}</div></details>
   <details class="item"><summary>📜 Histórico de alterações (${p.log.length})</summary><div class="body">
