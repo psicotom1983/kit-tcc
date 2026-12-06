@@ -1,7 +1,7 @@
 /* Configuração do cadastro/licença. Enquanto apiKey estiver vazio, o Kit abre livre (sem cadastro). */
-const FB_CONFIG = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+const FB_CONFIG = { apiKey: "AIzaSyC47bYz1wDATZm5QXJJJexJ2dxBuT0tZlk", authDomain: "kittccbytoum.firebaseapp.com", projectId: "kittccbytoum", appId: "1:218860854781:web:3ea0dece0071a4fcf50d94" };
 const LIC_CFG = {
-  adminEmail: "",        // e-mail Google do dono (acessa o painel admin.html)
+  adminEmail: "rhustontozzi@gmail.com",        // e-mail Google do dono (acessa o painel admin.html)
   diasTeste: 7,          // dias grátis a partir do cadastro
   diasOffline: 7,        // dias que o Kit funciona sem internet depois da última checagem
   preco: "",             // ex.: "R$ 29,90 por mês · R$ 299 por ano"
