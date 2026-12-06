@@ -218,3 +218,11 @@ GLOSS.push(
   ["Terceira onda da TCC", "Abordagens", "Conjunto de terapias que incluem aceitação, mindfulness e valores (ACT, DBT, MBCT).", "Entender a evolução da TCC.", ["HAYES99", "LIN93"]],
   ["Terapia psicodinâmica", "Abordagens", "Terapia de base psicanalítica que trabalha conflitos, defesas e relações.", "Pesquisa mostra benefício que cresce após o fim do tratamento.", ["SHE10"]]
 );
+
+/* Aba "Avaliação": escalas, fichas próprias e evidências da respiração */
+function pgAvaliacao() {
+  const ids = ["avalGuia", "avalEstresse", "avalAntesDepois", "respQuadro", "respEvid"];
+  const li = TECNICAS.filter(t => ids.includes(t.id));
+  return `<h1>Avaliação e evidências</h1><p class="muted">Guia de escalas (com a regra do SATEPSI), fichas próprias e o resumo das evidências da respiração.</p>` +
+    li.map(t => `<details class="item"><summary>${esc(t.nome)}</summary><p class="muted">${esc(t.ind)}</p><ul>${t.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${t.ficha && FICHAS[t.ficha] ? `<div class="card">${FICHAS[t.ficha]()}</div>` : ""}<p class="ref">${(t.refs || []).map(r => esc(REF[r] || r)).join("<br>")}</p></details>`).join("");
+}

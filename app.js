@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.16 · 05/12/2026 09:55"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.17 · 06/12/2026 05:30"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,7 +28,7 @@ let DB = null, LAST_BLOB = null, VAULT_BLOB = null, LOCK_MSG = "";
 let V = { page: "inicio", pid: null, tab: "direcao" };
 /* grupos de telas unidas num só botão, com abas internas (GTAB guarda a aba ativa de cada grupo) */
 const GRUPOS = {
-  tecproto: { titulo: "🧰 Técnicas e Protocolos", subs: [["protocolos", "🧭 Protocolos", () => pgProtocolos()], ["tecnicas", "🧰 Técnicas", () => pgTecnicas()]] },
+  tecproto: { titulo: "🧰 Técnicas e Protocolos", subs: [["protocolos", "🧭 Protocolos", () => pgProtocolos()], ["tecnicas", "🧰 Técnicas", () => pgTecnicas()], ["avaliacao", "📏 Avaliação", () => pgAvaliacao()]] },
   estanota: { titulo: "🎓 Estudos e Anotações", subs: [["estudo", "🎓 Estudo", () => pgEstudo()], ["caderno", "📓 Caderno", () => pgCaderno()]] },
   litetica: { titulo: "📚 Literatura e Ética CFP", subs: [["literatura", "📚 Literatura", () => pgLiteratura()], ["etica", "⚖ Ética e CFP", () => pgEtica()]] }
 };
