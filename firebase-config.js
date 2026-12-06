@@ -4,7 +4,7 @@ const LIC_CFG = {
   adminEmail: "rhustontozzi@gmail.com",        // e-mail Google do dono (acessa o painel admin.html)
   diasTeste: 7,          // dias grátis a partir do cadastro
   diasOffline: 7,        // dias que o Kit funciona sem internet depois da última checagem
-  preco: "R$ 108,00 por semestre (R$ 18,00 por mês)",             // ex.: "R$ 29,90 por mês · R$ 299 por ano"
+  preco: "Mensal R$ 21,00 (pagando até o 5º dia útil; depois R$ 24,00) · Trimestral R$ 54,00 (R$ 18,00/mês, tudo de uma vez) · Semestral R$ 90,00 (R$ 15,00/mês, tudo de uma vez)",             // ex.: "R$ 29,90 por mês · R$ 299 por ano"
   pix: "+5527995732330",               // chave Pix para pagamento manual
   whatsapp: "5527995732330"           // só números com DDI, ex.: 5527999999999 (para enviar o comprovante)
 };
