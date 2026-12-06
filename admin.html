@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel — Kit Clínico TCC</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1f2328;--muted:#5f6670;--line:#e1ded7;--accent:#2f6f6a;--ok:#1f7a35;--warn:#8a5200;--danger:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--panel:#1d2024;--ink:#e6e6e3;--muted:#9aa1a9;--line:#30343a;--accent:#6fb8b0;--ok:#7fd48f;--warn:#e0a84a;--danger:#ff8a8a}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.k b{display:block;font-size:26px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}.c h3{margin:0 0 4px;font-size:16px}.m{color:var(--muted);font-size:13px}
+button,a.b{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 10px;margin:4px 4px 0 0;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}button.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.t{font-size:12px;border-radius:99px;padding:2px 8px;border:1px solid var(--line)}
+</style></head><body><main><h2>📊 Painel — Kit Clínico TCC</h2><div id="a"><p class="m">Carregando…</p></div></main>
+<script src="firebase-config.js"></script>
+<script type="module">
+const SDK="https://www.gstatic.com/firebasejs/10.12.2/",DIA=864e5,$=s=>document.getElementById(s);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if(!FB_CONFIG.apiKey){$("a").innerHTML="<p>Firebase ainda não configurado em firebase-config.js.</p>";throw 0}
+const [A,Au,Fs]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-auth.js"),import(SDK+"firebase-firestore.js")]);
+const app=A.initializeApp(FB_CONFIG),auth=Au.getAuth(app),db=Fs.getFirestore(app);let L=[];
+const fim=d=>Math.max((d.criadoEm?d.criadoEm.toMillis():0)+(LIC_CFG.diasTeste||7)*DIA,d.ate?d.ate.toMillis():0);
+const st=d=>d.bloqueado?["Bloqueado","var(--danger)"]:Date.now()<fim(d)?(d.ate&&d.ate.toMillis()>Date.now()?["Assinante","var(--ok)"]:["Em teste","var(--warn)"]):["Expirado","var(--danger)"];
+Au.onAuthStateChanged(auth,async u=>{
+ if(!u){$("a").innerHTML='<button class="p" id="in">Entrar com Google</button>';$("in").onclick=()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider());return}
+ if(u.email!==LIC_CFG.adminEmail){$("a").innerHTML='<p>Sem acesso para '+E(u.email)+'.</p><button id="out">Sair</button>';$("out").onclick=()=>Au.signOut(auth);return}
+ await carregar()});
+async function carregar(){const s=await Fs.getDocs(Fs.collection(db,"usuarios"));L=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.criadoEm?b.criadoEm.toMillis():0)-(a.criadoEm?a.criadoEm.toMillis():0));pinta()}
+function pinta(q=""){const n=x=>L.filter(u=>st(u)[0]===x).length;q=q.toLowerCase();
+ const li=L.filter(u=>!q||(u.nome+" "+u.email+" "+u.cpf).toLowerCase().includes(q));
+ $("a").innerHTML=`<div class="kp"><div class="k"><b>${L.length}</b>Cadastros</div><div class="k"><b>${n("Em teste")}</b>Em teste</div><div class="k"><b>${n("Assinante")}</b>Assinantes</div><div class="k"><b>${n("Expirado")}</b>Expirados</div></div>
+ <input id="q" placeholder="🔍 Buscar nome, e-mail ou CPF" value="${E(q)}">`+li.map(u=>{const [t,c]=st(u),f=fim(u);return`<div class="c"><h3>${E(u.nome)} <span class="t" style="color:${c}">${t}</span></h3>
+ <div class="m">${E(u.email)} · CPF ${E((u.cpf||"").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"))}<br>Acesso até ${new Date(f).toLocaleDateString("pt-BR")}${u.whats?` · <a href="https://wa.me/55${E(u.whats.replace(/^55/,""))}" target="_blank">WhatsApp</a>`:""}</div>
+ <button data-i="${u.id}" data-d="30" class="p">+30 dias</button><button data-i="${u.id}" data-d="365">+1 ano</button><button data-i="${u.id}" data-b="${u.bloqueado?0:1}">${u.bloqueado?"Desbloquear":"Bloquear"}</button></div>`}).join("")||'<p class="m">Nenhum cadastro.</p>';
+ $("q").oninput=e=>{pinta(e.target.value);$("q").focus()};
+ document.querySelectorAll("[data-i]").forEach(b=>b.onclick=async()=>{const u=L.find(x=>x.id===b.dataset.i);
+  if(b.dataset.d){const base=Math.max(Date.now(),u.ate?u.ate.toMillis():0);await Fs.updateDoc(Fs.doc(db,"usuarios",u.id),{ate:Fs.Timestamp.fromMillis(base+ +b.dataset.d*DIA),plano:"assinante"})}
+  else await Fs.updateDoc(Fs.doc(db,"usuarios",u.id),{bloqueado:b.dataset.b==="1"});
+  await carregar()})}
+</script></body></html>
