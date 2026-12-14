@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.32 · 07/12/2026 23:40"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.33 · 14/12/2026"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,6 +51,7 @@ function novoPaciente() {
   return { id: uid(), codigo: "", idade: "", genero: "", inicio: today(), contexto: "Clínica-escola", supervisor: "", queixa: "", historia: "", medicacao: "", metas: "", obs: "", demandas: [],
     conc: { infancia: "", crencaCentral: "", categoria: "", regras: "", estrategias: "", eu: "", mundo: "", futuro: "", situacoes: [sit(), sit(), sit()] },
     sessoes: [], rpd: [], setas: [], aware: [], pend: {}, abordar: [], log: [], lixeira: [], docs: [],
+    acesso: { ativo: false, senha: "" }, fichas: [],
     risco: { avaliacoes: [], plano: { sinais: "", internas: "", social: "", ajuda: "", profissionais: "CVV — 188 (24 h, gratuito)\nSAMU — 192\nCAPS / UPA mais próximo: \nClínica-escola / terapeuta: ", ambiente: "", razoes: "" } } };
 }
 function fill(t, d) { for (const k in d) { if (t[k] === undefined) t[k] = d[k]; else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof t[k] === "object") fill(t[k], d[k]); } return t; }
@@ -821,6 +822,7 @@ function tabCadastro(p) {
     ${fld(p, "obs", "Outras observações", "area", { rows: 2 })}
   </div>
   ${typeof cadFamiliares === "function" ? cadFamiliares(p) : ""}
+  ${acessoCard(p)}
   <details class="item"><summary>🗑 Lixeira (${p.lixeira.length}) <span class="sum-meta">· itens excluídos podem ser restaurados</span></summary><div class="body">
   ${p.lixeira.length ? `<ul class="plist">${[...p.lixeira].reverse().map(L => { const it = L.item; const prev = it.num ? `Sessão ${it.num} · ${fmt(it.data)}` : (it.nome || it.texto || it.pa || it.situacao || fmt(it.data) || ""); return `<li class="row" style="justify-content:space-between"><span><b>${esc(LIX_T[L.from] || L.from)}</b> — ${esc(String(prev).slice(0, 80))} <span class="ref">· excluído em ${fmtDT(L.quando)}</span></span><button class="btn sm" data-act="restore" data-v="${L.id}">↩ Restaurar</button></li>`; }).join("")}</ul>` : `<p class="muted">Lixeira vazia.</p>`}</div></details>
   <details class="item"><summary>📜 Histórico de alterações (${p.log.length})</summary><div class="body">
@@ -989,6 +991,7 @@ function pgConfig() {
     <div class="g2">${fld(cfg, "aiKey", "Chave da API (sk-ant-…)", "password", { ph: "sk-ant-..." })}${fld(cfg, "aiModel", "Modelo", "select", { options: IA_MODELOS })}</div>
     <div class="row"><button class="btn" data-act="iaToggle">Abrir o assistente</button></div></div>
 
+  ${avisosCard()}
   <div class="card"><h3>📲 Instalar no celular</h3>
     ${DEFER_INSTALL ? `<button class="btn pri" data-act="install">Instalar o Kit como app</button>` : ios ? `<p style="margin:0">No iPhone: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p>` : `<p style="margin:0">No Android (Chrome): menu ⋮ → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Requer o kit aberto por endereço https.</p>`}
     <p class="ref">Instalado, o kit abre como app e funciona sem internet (a sincronização acontece quando a conexão voltar).</p></div>

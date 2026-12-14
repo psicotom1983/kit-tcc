@@ -14,6 +14,12 @@ const Temas = (() => {
     return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${tam}" height="${tam}"><g fill="${cor}" fill-opacity="${op}">${t}</g></svg>`)}")`;
   };
   const rede = cor => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><g stroke="${cor}" stroke-opacity=".12" fill="${cor}" fill-opacity=".16"><path d="M20 30L80 60L140 25M80 60L60 130L130 115M80 60L130 115" fill="none"/><circle cx="20" cy="30" r="4"/><circle cx="80" cy="60" r="5"/><circle cx="140" cy="25" r="4"/><circle cx="60" cy="130" r="4"/><circle cx="130" cy="115" r="4"/></g></svg>`)}")`;
+  /* bolinhas de várias cores (fundo leve), uma por emoção — usado no tema "Emoções" */
+  const fundoCores = (cores, op = 0.14, tam = 170) => {
+    const pos = [[22, 26], [100, 20], [60, 70], [130, 90], [24, 118], [96, 130]];
+    const c = cores.map((cor, i) => `<circle cx="${pos[i % pos.length][0]}" cy="${pos[i % pos.length][1]}" r="${14 + (i % 3) * 3}" fill="${cor}" fill-opacity="${op}"/>`).join("");
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${tam}" height="${tam}">${c}</svg>`)}")`;
+  };
 
   /* id, nome, grupo, cores (sobre a base), extras */
   const L = [
@@ -38,6 +44,9 @@ const Temas = (() => {
     ["sistemica", "Sistêmica (família)", "Abordagens", { bg: "#eef3f8", accent: "#2463a6", "accent-soft": "#e0ebf7", line: "#d1dde9", bgimg: rede("#2463a6") }],
     ["act", "ACT", "Abordagens", { bg: "#eef7f5", accent: "#1f8a70", "accent-soft": "#dcf0ea", line: "#cde5de", bgimg: fundo(["❋", "❀", "❋", "❀"], "#1f8a70", 0.08) }],
     ["dbt", "DBT", "Abordagens", { bg: "#f1f3fb", accent: "#4b5bd6", "accent-soft": "#e4e7fa", line: "#d6daf0", bgimg: fundo(["∿", "⚖", "∿", "∿"], "#4b5bd6", 0.08) }],
+    ["emocoes", "Emoções (inspirado em Divertidamente)", "Divertidos", { bg: "#fff8ec", panel: "#fffdf7", ink: "#2b2340", muted: "#6b6380", line: "#f0e2bd", accent: "#e8a400", "on-accent": "#2b2340", "accent-soft": "#fff0c2", chip: "#fff0c2", shadow: SOMBRA,
+      bgimg: fundoCores(["#ffd43b", "#4fc3f7", "#ff6b57", "#b39ddb", "#8bc34a"], 0.17, 180) },
+      `nav button:nth-child(1){color:#e8590c}nav button:nth-child(2){color:#1c7ed6}nav button:nth-child(3){color:#2b8a3e}nav button:nth-child(4){color:#8a4bb0}nav button:nth-child(5){color:#d6336c}`],
   ];
   /* campanhas do mês */
   const MESES = [["Janeiro Branco", "#5c7091"], ["Fevereiro Roxo", "#6a1b9a"], ["Março Lilás", "#8e5ccf"], ["Abril Azul", "#1e78c8"], ["Maio Amarelo", "#b98a00"], ["Junho Vermelho", "#c62828"],
@@ -130,8 +139,43 @@ const Temas = (() => {
     aplicar();
   }
   function opcoes() {
-    return [["", "Automático (do aparelho)"], ["light", "Claro"], ["dark", "Escuro"], ["mes", "📅 Tema do mês (muda sozinho)"], ...L.map(([id, n, g]) => [id, `${g} — ${n}`])];
+    const pers = persExiste() ? [["personalizado", "✨ Meu tema personalizado"]] : [];
+    return [["", "Automático (do aparelho)"], ["light", "Claro"], ["dark", "Escuro"], ["mes", "📅 Tema do mês (muda sozinho)"], ...pers, ...L.map(([id, n, g]) => [id, `${g} — ${n}`])];
   }
+
+  /* ---------- tema personalizado ("Crie seu tema" / foto de fundo) ---------- */
+  const PERS_KEY = "kitTemaPersonalizado";
+  function persCarregar() { try { return JSON.parse(localStorage.getItem(PERS_KEY)) || null; } catch { return null; } }
+  const persExiste = () => !!persCarregar();
+  const persPadrao = () => ({ bg: "#fdf6ec", panel: "#ffffff", ink: "#2b2a28", accent: "#d9480f", foto: "", op: 20 });
+  let PERS = null; /* rascunho em edição, só vai pro localStorage ao Salvar */
+  function persCSS(cfg) {
+    if (!cfg) return "";
+    return `:root[data-theme="personalizado"]{--bg:${cfg.bg};--panel:${cfg.panel};--ink:${cfg.ink};--muted:${cfg.ink}99;--line:${cfg.ink}26;--accent:${cfg.accent};--on-accent:#fff;--accent-soft:${cfg.accent}22;--chip:${cfg.accent}14;--warn:#c77d12;--warn-soft:#fdeccb;--danger:#c0392b;--danger-soft:#fbe0dc;--ok:#2f8f4e;--ok-soft:#e1f3e6;--bgimg:${cfg.foto ? `url("${cfg.foto}")` : "none"};--shadow:${SOMBRA};color-scheme:light}
+:root[data-theme="personalizado"] body{background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat}`;
+  }
+  function persAtualizarCSS(cfg) {
+    let st = document.getElementById("persTemaCSS");
+    if (!st) { st = document.createElement("style"); st.id = "persTemaCSS"; document.head.appendChild(st); }
+    st.textContent = persCSS(cfg !== undefined ? cfg : persCarregar());
+  }
+  /* reduz a foto e já aplica a opacidade escolhida (mistura com a cor de fundo), pra não pesar no cofre do aparelho */
+  function persProcessaFoto(file, bg, op) {
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const maxW = 1000, escala = Math.min(1, maxW / img.width), w = Math.round(img.width * escala), h = Math.round(img.height * escala);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        ctx.fillStyle = bg; ctx.globalAlpha = Math.max(0, Math.min(1, 1 - (op ?? 20) / 100)); ctx.fillRect(0, 0, w, h);
+        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("não foi possível ler esta imagem")); };
+      img.src = url;
+    });
+  }
+  persAtualizarCSS();
 
   /* ---------- ler botões em voz alta ---------- */
   function falar(txt) {
@@ -158,9 +202,27 @@ const Temas = (() => {
       <div class="row"><button class="btn${!P.estilo || P.estilo === "cards" ? " pri" : ""}" data-a11y="cards">▦ Quadradinhos</button><button class="btn${P.estilo === "bi" ? " pri" : ""}" data-a11y="bi">📊 Painel BI</button><button class="btn${P.estilo === "classico" ? " pri" : ""}" data-a11y="classico">☰ Clássico</button></div>
       <h3>Tema</h3>
       <select id="a11yTema" style="width:100%"><option value="">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option><option value="mes">📅 Tema do mês (muda sozinho)</option>
+      ${persExiste() ? `<option value="personalizado">✨ Meu tema personalizado</option>` : ""}
       ${Object.entries(grupos).map(([g, o]) => `<optgroup label="${g}">${o.join("")}</optgroup>`).join("")}</select>
       <p class="ref" style="margin:6px 0 0">Os temas valem só para este aparelho.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" data-a11y="personalizar">✨ ${persExiste() ? "Editar meu tema" : "Criar meu tema"}</button></div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a11y="fechar">Fechar</button></div>`
+      : MODO === "personalizar" ? `<h2 style="margin-top:0">✨ ${persExiste() ? "Editar" : "Criar"} meu tema</h2>
+      <p class="ref" style="margin-top:-4px">Escolha as cores e, se quiser, uma foto de fundo (fica só neste aparelho).</p>
+      <div class="row" style="gap:14px;flex-wrap:wrap">
+      <label class="f" style="width:auto"><span>Fundo</span><input type="color" data-pers="bg" value="${PERS.bg}"></label>
+      <label class="f" style="width:auto"><span>Cartões</span><input type="color" data-pers="panel" value="${PERS.panel}"></label>
+      <label class="f" style="width:auto"><span>Destaque</span><input type="color" data-pers="accent" value="${PERS.accent}"></label>
+      <label class="f" style="width:auto"><span>Texto</span><input type="color" data-pers="ink" value="${PERS.ink}"></label></div>
+      <label class="f" style="margin-top:10px"><span>Foto de fundo (opcional)</span><input type="file" id="persFoto" accept="image/*"></label>
+      ${PERS.foto ? `<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><img src="${PERS.foto}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
+      <label class="f" style="flex:1;min-width:160px"><span>Quanto a foto aparece</span><input type="range" min="0" max="60" data-pers="op" value="${PERS.op ?? 20}"></label>
+      <button class="btn sm" data-a11y="persRemoverFoto">Remover foto</button></div>` : ""}
+      <div class="row" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap;gap:8px">
+      <button class="btn" data-a11y="persPreview">👁 Pré-visualizar</button>
+      ${persExiste() ? `<button class="btn del" data-a11y="persExcluir">Excluir este tema</button>` : ""}
+      <button class="btn" data-a11y="temas">Voltar</button>
+      <button class="btn pri" data-a11y="persSalvar">💾 Salvar e usar</button></div>`
       : `<h2 style="margin-top:0">♿ Acessibilidade</h2>
       <h3>Tamanho da tela: ${z}%</h3>
       <div class="row"><button class="btn" data-a11y="menos" aria-label="Reduzir">A−</button><button class="btn" data-a11y="mais" aria-label="Ampliar">A+</button><button class="btn" data-a11y="restaurar">↺ Restaurar</button></div>
@@ -169,7 +231,7 @@ const Temas = (() => {
       <button class="btn${P.tts ? " pri" : ""}" data-a11y="tts">🔊 Ler botões ao tocar: ${P.tts ? "ligado" : "desligado"}</button></div>
       <p class="ref" style="margin:6px 0 0">Vale só para este aparelho.</p>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a11y="fechar">Fechar</button></div>`;
-    if (MODO === "temas") { d.querySelector("#a11yTema").value = tema(); d.querySelector("#a11yTema").onchange = ev => escolher(ev.target.value); }
+    if (MODO === "temas") { const s = d.querySelector("#a11yTema"); s.value = tema(); s.onchange = ev => escolher(ev.target.value); }
     if (!d.open) d.showModal();
   }
   document.addEventListener("click", e => {
@@ -177,6 +239,11 @@ const Temas = (() => {
     e.preventDefault();
     const a = b.dataset.a11y, i = ZOOM.indexOf(P.zoom || 1);
     if (a === "fechar") { document.getElementById("a11yDlg").close(); return; }
+    if (a === "personalizar") { PERS = persCarregar() || persPadrao(); janela("personalizar"); return; }
+    if (a === "persRemoverFoto") { PERS.foto = ""; janela("personalizar"); return; }
+    if (a === "persPreview") { persAtualizarCSS(PERS); document.documentElement.dataset.theme = "personalizado"; return; }
+    if (a === "persSalvar") { localStorage.setItem(PERS_KEY, JSON.stringify(PERS)); persAtualizarCSS(); escolher("personalizado"); janela("temas"); return; }
+    if (a === "persExcluir") { localStorage.removeItem(PERS_KEY); persAtualizarCSS(null); if (tema() === "personalizado") escolher(""); PERS = null; janela("temas"); return; }
     if (a === "mais") P.zoom = ZOOM[Math.min(ZOOM.length - 1, (i < 0 ? 2 : i) + 1)];
     if (a === "menos") P.zoom = ZOOM[Math.max(0, (i < 0 ? 2 : i) - 1)];
     if (a === "restaurar") P.zoom = 1;
@@ -190,6 +257,12 @@ const Temas = (() => {
     janela(a === "temas" ? "temas" : a === "open" ? "a11y" : undefined);
   });
   document.addEventListener("change", e => { if (e.target.id === "cfgTema") escolher(e.target.value); });
+  /* editor do tema personalizado */
+  document.addEventListener("input", e => { const el = e.target; if (!el.dataset || !el.dataset.pers || !PERS) return; PERS[el.dataset.pers] = el.dataset.pers === "op" ? Number(el.value) : el.value; });
+  document.addEventListener("change", async e => {
+    const el = e.target; if (el.id !== "persFoto" || !el.files || !el.files[0] || !PERS) return;
+    try { PERS.foto = await persProcessaFoto(el.files[0], PERS.bg, PERS.op); janela("personalizar"); } catch (x) { alert(x.message); }
+  });
   /* textos de introdução ficam em 2 linhas; toque para ler tudo */
   document.addEventListener("click", e => { const t = e.target.closest(".ui-cards main>p.muted"); if (t && !e.target.closest("a,button")) t.classList.toggle("aberto"); });
 

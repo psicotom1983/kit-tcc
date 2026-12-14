@@ -137,6 +137,7 @@ function agTick() {
     if (Date.now() - (AGN.last[o.key] || 0) >= every * 60000) { AGN.last[o.key] = Date.now(); agNotify(o, mins, lvl); }
   }
   agBanner(due);
+  try { if (typeof avisosSync === "function") avisosSync(); } catch (e) {}
 }
 function agMsg(o, mins) { return `${agTitulo(o.ev)} — ${mins > 0.5 ? "em " + fmtMin(mins) : "começou"} (${o.ev.hora || ""}, ${fmt(o.date)})`; }
 async function agNotify(o, mins, lvl) {

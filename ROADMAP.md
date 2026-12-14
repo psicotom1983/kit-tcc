@@ -101,8 +101,10 @@ Todos os pedidos feitos até agora, com a situação de cada um.
 
 ## Pedidos de 29/11/2026
 - ✅ Tela mais limpa: juntou os botões em 3 — **Técnicas e Protocolos**, **Estudos e Anotações** (Estudo + Caderno) e **Literatura e Ética CFP** — cada um com abas por dentro
-- ⬜ Tema baseado em Divertidamente, com "Crie seu tema/Personalizar" (foto de fundo enviada pela pessoa)
+- 🧪 Tema **Emoções** (inspirado em Divertidamente) + botão **✨ Criar/Editar meu tema** (🎨 Temas): cores próprias (fundo, cartões, destaque, texto) e foto de fundo opcional, só neste aparelho
+- 🧪 **⚙ Configurações → 🔔 Avisos por e-mail/WhatsApp com o kit fechado**: robô grátis (Google Apps Script, código pronto pra copiar/baixar dentro do Kit) que avisa sozinho na hora certa; WhatsApp precisa de Twilio (serviço pago) — ver `avisos.js` e o botão "Ver/copiar o código do robô"
+- 🧪 **👤 Acesso do paciente** (aba 🪪 Cadastro): gera link + senha pra paciente preencher check-in curto (humor + o que aconteceu) em `paciente.html`, fora do prontuário; terapeuta importa o arquivo `.ficha` recebido e pode levar pra "Para abordar"
+- 👤 **Alarme nativo (APK)**: não dá pra gerar aqui no chat (precisa de Android Studio no seu PC) — guia passo a passo em `ALARME-NATIVO.md`
 
 ## Ideias para depois
-- ⏳ Área do paciente (fichas preenchidas entre sessões)
 - ⏳ Transcrição de gravações já feitas (sem ser ao vivo)
