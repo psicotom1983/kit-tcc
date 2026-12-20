@@ -67,7 +67,7 @@ Todos os pedidos feitos até agora, com a situação de cada um.
 - 🧪 **Psicoeducação** pronta para usar: "emoção x pensamento" (o RPD já leva a ela)
 - 🧪 Visual estilo app de compras: tudo em **quadradinhos com ícones**, espaçados, cores calmas e foscas, menos texto na tela
 - 🧪 Folha em branco do RPD (impressão) no novo formato de 6 colunas
-- ⬜ Versão final: **Termos de uso / contrato de aceite** das condições
+- ✅ Versão final: **Termos de uso / contrato de aceite** das condições (telas de Boas-vindas e ❓ Ajuda, com checkbox obrigatório e versão registrada)
 
 ## Pedidos de 19/11/2026
 - 🧪 Campos de texto (sessão e outros): botão **＋ / −** em cada quadrado; fechado mostra só ~2 linhas, ＋ abre o texto inteiro (crescendo junto com o texto), − volta a encolher
@@ -95,9 +95,9 @@ Todos os pedidos feitos até agora, com a situação de cada um.
 - 🧪 Celular: menu de baixo com Início, Pacientes, Agenda, Protocolos, Técnicas, Caderno e Estudo; Literatura, Ética, Dados e Configurações ficam nos quadradinhos do Início
 
 ## Pedidos de 23/11/2026
-- ⬜ 🎨 Temas: mostrar os temas como cartões de prévia que dá para **arrastar** para o lado (deslizar) e escolher tocando
-- ⬜ 🎨 Temas: botão **Personalizar** (escolher as próprias cores: fundo, cartões, destaque, texto) e salvar como tema
-- ⬜ Sessão: mover o **Resumo da sessão** para o topo, logo abaixo da data
+- 🧪 🎨 Temas: cartões de prévia que dá pra **arrastar** para o lado (deslizar) e escolher tocando, agrupados por categoria
+- 🧪 🎨 Temas: botão **✨ Criar/Editar meu tema** (escolher as próprias cores: fundo, cartões, destaque, texto, + foto de fundo) — feito junto com o tema Emoções (29/11)
+- 🧪 Sessão: **Resumo da sessão** movido para o topo, logo abaixo da data
 
 ## Pedidos de 29/11/2026
 - ✅ Tela mais limpa: juntou os botões em 3 — **Técnicas e Protocolos**, **Estudos e Anotações** (Estudo + Caderno) e **Literatura e Ética CFP** — cada um com abas por dentro
@@ -106,5 +106,10 @@ Todos os pedidos feitos até agora, com a situação de cada um.
 - 🧪 **👤 Acesso do paciente** (aba 🪪 Cadastro): gera link + senha pra paciente preencher check-in curto (humor + o que aconteceu) em `paciente.html`, fora do prontuário; terapeuta importa o arquivo `.ficha` recebido e pode levar pra "Para abordar"
 - 👤 **Alarme nativo (APK)**: não dá pra gerar aqui no chat (precisa de Android Studio no seu PC) — guia passo a passo em `ALARME-NATIVO.md`
 
+## Pedidos de 19/12/2026
+- 🧪 🎨 Temas: cartões de prévia arrastáveis (deslizar e tocar para escolher)
+- 🧪 Sessão: Resumo da sessão movido para logo abaixo da data
+- (revisão) Termos de uso / contrato de aceite confirmados como já prontos (sem pendência)
+
 ## Ideias para depois
-- ⏳ Transcrição de gravações já feitas (sem ser ao vivo)
+- ⏳ Transcrição de gravações já feitas (sem ser ao vivo) — adiado por enquanto (precisa de um serviço pago de voz-pra-texto, ex.: Whisper)

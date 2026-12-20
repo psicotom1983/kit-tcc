@@ -112,7 +112,12 @@ const Temas = (() => {
 :root.ui-bi .plist>li{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:16px;background:var(--panel);padding:12px 14px;list-style:none;box-shadow:var(--shadow,0 1px 3px rgba(0,0,0,.08))}
 :root.ui-bi h1{font-size:1.35em}
 :root.ui-bi main>*{grid-column:1/-1}:root.ui-bi main :is(div,section):has(>details.item+details.item){display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}:root.ui-bi main :is(div,section):has(>details.item+details.item)>details.item{margin:0}:root.ui-bi main :is(div,section):has(>details.item+details.item)>details.item[open]{grid-column:1/-1}:root.ui-bi main>details.item{grid-column:auto;margin:0}:root.ui-bi main>details.item[open]{grid-column:1/-1}}
-#a11yDlg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#a11yDlg .btn{min-height:44px}#a11yDlg h3{margin:14px 0 6px}`;
+#a11yDlg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#a11yDlg .btn{min-height:44px}#a11yDlg h3{margin:14px 0 6px}
+.tema-strip{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px}
+.tema-card{flex:0 0 72px;scroll-snap-align:start;border:2px solid var(--line);border-radius:10px;padding:5px;background:var(--panel);color:var(--ink);font:inherit;font-size:11px;cursor:pointer;text-align:center}
+.tema-card.on{border-color:var(--accent)}
+.tema-sw{display:flex;align-items:center;justify-content:center;width:100%;height:36px;border-radius:6px;margin-bottom:4px;border:1px solid rgba(0,0,0,.08)}
+.tema-nome{display:block;line-height:1.2;max-height:2.4em;overflow:hidden}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- preferências do aparelho ---------- */
@@ -195,15 +200,15 @@ const Temas = (() => {
     if (modo) MODO = modo;
     let d = document.getElementById("a11yDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "a11yDlg"; document.body.appendChild(d); d.addEventListener("click", ev => { if (ev.target === d) d.close(); }); }
-    const z = Math.round((P.zoom || 1) * 100), grupos = {};
-    L.forEach(([id, n, g]) => (grupos[g] = grupos[g] || []).push(`<option value="${id}">${n}</option>`));
+    const z = Math.round((P.zoom || 1) * 100), grupos = {}, tAtivo = tema();
+    L.forEach(([id, n, g, v]) => (grupos[g] = grupos[g] || []).push(temaCard(id, n, v, tAtivo)));
+    const especiais = [["", "Automático", "⚙"], ["light", "Claro", "☀"], ["dark", "Escuro", "🌙"], ["mes", "Tema do mês", "📅"]];
     d.innerHTML = MODO === "temas" ? `<h2 style="margin-top:0">🎨 Temas e estilo</h2>
       <h3>Estilo</h3>
       <div class="row"><button class="btn${!P.estilo || P.estilo === "cards" ? " pri" : ""}" data-a11y="cards">▦ Quadradinhos</button><button class="btn${P.estilo === "bi" ? " pri" : ""}" data-a11y="bi">📊 Painel BI</button><button class="btn${P.estilo === "classico" ? " pri" : ""}" data-a11y="classico">☰ Clássico</button></div>
-      <h3>Tema</h3>
-      <select id="a11yTema" style="width:100%"><option value="">Automático (do aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option><option value="mes">📅 Tema do mês (muda sozinho)</option>
-      ${persExiste() ? `<option value="personalizado">✨ Meu tema personalizado</option>` : ""}
-      ${Object.entries(grupos).map(([g, o]) => `<optgroup label="${g}">${o.join("")}</optgroup>`).join("")}</select>
+      <h3>Tema <span class="ref" style="font-weight:400">— arraste para o lado e toque para escolher</span></h3>
+      <div class="tema-strip">${especiais.map(([id, n, ic]) => temaCard(id, n, null, tAtivo, ic)).join("")}${persExiste() ? temaCard("personalizado", "Meu tema", null, tAtivo, "✨") : ""}</div>
+      ${Object.entries(grupos).map(([g, cards]) => `<h4 style="margin:10px 0 4px">${esc(g)}</h4><div class="tema-strip">${cards.join("")}</div>`).join("")}
       <p class="ref" style="margin:6px 0 0">Os temas valem só para este aparelho.</p>
       <div class="row" style="margin-top:10px"><button class="btn" data-a11y="personalizar">✨ ${persExiste() ? "Editar meu tema" : "Criar meu tema"}</button></div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a11y="fechar">Fechar</button></div>`
@@ -231,9 +236,24 @@ const Temas = (() => {
       <button class="btn${P.tts ? " pri" : ""}" data-a11y="tts">🔊 Ler botões ao tocar: ${P.tts ? "ligado" : "desligado"}</button></div>
       <p class="ref" style="margin:6px 0 0">Vale só para este aparelho.</p>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a11y="fechar">Fechar</button></div>`;
-    if (MODO === "temas") { const s = d.querySelector("#a11yTema"); s.value = tema(); s.onchange = ev => escolher(ev.target.value); }
     if (!d.open) d.showModal();
   }
+  /* cartão de prévia de um tema (ou especial), pra tocar e escolher — v é a config de cores (ou null pros especiais) */
+  function temaCard(id, nome, v, ativo, icone) {
+    const base = v ? { ...(v.escuro ? ESCURO : CLARO), ...v } : null;
+    const sw = base ? `background:linear-gradient(135deg,${base.bg} 50%,${base.accent} 50%)` : "background:var(--chip)";
+    return `<button type="button" class="tema-card${id === ativo ? " on" : ""}" data-a11y-tema="${id}" title="${esc(nome)}">
+      <span class="tema-sw" style="${sw}">${!base ? `<span style="font-size:20px">${icone || "🎨"}</span>` : ""}</span>
+      <span class="tema-nome">${esc(nome)}</span></button>`;
+  }
+  document.addEventListener("click", e => {
+    const tc = e.target.closest("[data-a11y-tema]");
+    if (tc) {
+      escolher(tc.dataset.a11yTema);
+      document.querySelectorAll("#a11yDlg .tema-card").forEach(c => c.classList.toggle("on", c === tc));
+      return;
+    }
+  });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-a11y]"); if (!b) return;
     e.preventDefault();

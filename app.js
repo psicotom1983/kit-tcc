@@ -2,7 +2,7 @@
    Kit Clínico TCC — APLICATIVO (v2)
    ===================================================================== */
 "use strict";
-const APP_VER = "3.33 · 14/12/2026"; /* mude a cada atualização, junto com o CACHE do sw.js */
+const APP_VER = "3.34 · 19/12/2026"; /* mude a cada atualização, junto com o CACHE do sw.js */
 /* ============================== utilidades ============================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -587,12 +587,13 @@ function tabSessoes(p) {
       <button class="btn" data-act="upDoc" data-v="${s.id}">📎 Anexar</button><button class="btn" data-act="upCam" data-v="${s.id}">📷 Foto</button>
       ${s.transcricao ? `<button class="btn" data-act="iaResumo" data-v="${s.id}">🤖 Resumir transcrição</button>` : ""}</div>
     <div class="g6" style="margin-top:10px">${fld(s, "data", "Data", "date")}${Object.keys(ESCALAS).map(id => scaleFld(s, id)).join("")}</div>
+    ${fld(s, "resumo", "Resumo da sessão", "area", { rows: 2 })}
     <div class="g2">${fld(s, "ponte", "Ponte com a sessão anterior", "area", { rows: 2 })}${fld(s, "agenda", "Agenda combinada", "area", { rows: 2 })}</div>
     ${fld(s, "tarefaRev", "Revisão da tarefa de casa", "area", { rows: 2, ph: s._prevTarefa ? "Tarefa combinada: " + s._prevTarefa : "" })}
     ${fld(s, "conteudo", "Discussão dos itens da agenda — situações, pensamentos automáticos, emoções, intervenções", "area", { rows: 5 })}
     <div class="f"><span>Técnicas usadas nesta sessão</span><div class="tp" data-sid="${s.id}">${tpInner(s)}</div></div>
     ${fld(s, "obs", "Observações clínicas (afeto, comportamento, aliança, hipóteses)", "area", { rows: 3 })}
-    <div class="g2">${fld(s, "resumo", "Resumo da sessão", "area", { rows: 2 })}${fld(s, "tarefa", "Nova tarefa de casa", "area", { rows: 2 })}</div>
+    ${fld(s, "tarefa", "Nova tarefa de casa", "area", { rows: 2 })}
     <div class="g2">${fld(s, "feedback", "Feedback do paciente", "area", { rows: 2 })}${fld(s, "supervisao", "Notas da supervisão", "area", { rows: 2 })}</div>
     ${s.transcricao || recHere ? fld(s, "transcricao", "📝 Transcrição da sessão (editável)", "area", { rows: 6, id: "tr-" + s.id }) : ""}
     ${s.consentGrav ? `<p class="ref">Consentimento para gravação registrado em ${fmtDT(s.consentGrav)}.</p>` : ""}
